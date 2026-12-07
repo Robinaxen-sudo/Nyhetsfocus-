@@ -215,6 +215,40 @@ details.tip summary::-webkit-details-marker{display:none}
 .cbody{white-space:pre-wrap;word-wrap:break-word;font-size:15.5px}
 .cform{margin-top:14px;padding-top:6px;border-top:2px solid var(--line)}
 
+/* live / direktrapport */
+.livebar{display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,#ff3d3d,var(--pink));color:#fff;text-decoration:none;border-radius:20px;padding:14px 18px;margin:22px 0 0;font-weight:800;box-shadow:0 10px 30px rgba(255,61,129,.35);transition:.2s}
+.livebar:hover{transform:translateY(-2px)}
+.livebar small{display:block;font-weight:600;opacity:.95;font-size:14px}
+.livebar .go{margin-left:auto;background:#fff;color:#c4123f;border-radius:999px;padding:7px 15px;font-size:13px;white-space:nowrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#fff;animation:blink 1s infinite;flex-shrink:0}
+.lv-badge{display:inline-flex;align-items:center;gap:7px;background:#ff3d3d;color:#fff;font-weight:800;font-size:12px;padding:5px 12px;border-radius:999px;letter-spacing:.6px}
+.lv-badge.end{background:var(--muted)}
+.lv-badge.end .dot{animation:none;opacity:.6}
+.lv-head h1{font-size:34px;line-height:1.12;letter-spacing:-.8px;margin:12px 0 8px}
+.lv-head .lead{font-size:18px;color:var(--body);margin:0 0 10px}
+.lv-auto:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--lime);margin-right:6px;animation:blink 1.4s infinite}
+.lv-item{display:block;text-decoration:none;margin:14px 0;transition:.2s}
+.lv-item:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.lv-item h3{margin:10px 0 6px;font-size:20px;letter-spacing:-.3px}
+.lv-item p{margin:0 0 8px;color:var(--body)}
+.lv-comp{border-color:var(--pink)}
+.lv-comp textarea{resize:vertical}
+.lv-feed{position:relative;margin:22px 0 50px;padding-left:28px}
+.lv-feed:before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.lv-post{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:14px}
+.lv-post:before{content:"";position:absolute;left:-28px;top:20px;width:12px;height:12px;border-radius:50%;background:var(--pink);box-shadow:0 0 0 4px var(--bg)}
+.lv-post.pin{border-color:var(--pink)}
+.lv-post.fresh{animation:fresh 1.8s ease-out}
+@keyframes fresh{from{opacity:0;transform:translateY(-16px);box-shadow:0 0 0 3px var(--lime)}60%{box-shadow:0 0 0 3px var(--lime)}}
+.lv-t{font-size:12.5px;font-weight:800;color:var(--pink);margin-bottom:6px}
+.lv-b{font-size:16.5px;line-height:1.65;word-wrap:break-word}
+.lv-b a{color:var(--link);font-weight:600}
+.lv-post img{width:100%;border-radius:14px;margin-top:12px;cursor:zoom-in;display:block}
+.lv-adm{display:flex;gap:6px;margin-top:10px}
+.intro.small.live:after{content:"🔴 📡"}
+.cats-live{background:var(--pink)!important;color:#fff!important;border-color:var(--pink)!important}
+@media(max-width:720px){.lv-head h1{font-size:26px}.livebar .go{display:none}.bnav a{font-size:10.5px}}
+
 /* overlays */
 .so{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:none;align-items:flex-start;justify-content:center;padding:8vh 14px}
 .so.on{display:flex}
@@ -267,6 +301,7 @@ article.full .in{padding:22px 18px}article.full h1{font-size:28px}article.full .
   <a href="#/" data-n="home"><b>🏠</b>Hem</a>
   <a id="bsearch"><b>🔍</b>Sök</a>
   <a href="#/sparade" data-n="sparade"><b>🔖</b>Sparat</a>
+  <a href="#/live" data-n="live"><b>🔴</b>Live</a>
   <a href="#/kontakt" data-n="kontakt"><b>💌</b>Tipsa</a>
 </nav>
 <div class="toast" id="toast"></div>
@@ -567,12 +602,12 @@ function chrome(){
   const lo=$('#lo');if(lo)lo.onclick=async()=>{await sb.auth.signOut();admin=false;location.hash='#/';render()};
   $('#foot').innerHTML='<div><b>'+esc(settings.name)+'</b><br>'+esc(settings.tagline)+'<br><a href="#/kontakt">💌 Kontakt &amp; tipsa</a></div><div style="text-align:right">© '+new Date().getFullYear()+' '+esc(settings.name)+'<br>Ansvarig utgivare: Robin Axén'+(UTGIVNINGSBEVIS?'<br>Innehar utgivningsbevis':'')+'</div>';
   const h=location.hash.replace(/^#\/?/,'').split('/')[0];
-  const nav=h==='sparade'?'sparade':h==='kontakt'?'kontakt':(!h||h==='kat')?'home':'';
+  const nav=h==='sparade'?'sparade':h==='kontakt'?'kontakt':h==='live'?'live':(!h||h==='kat')?'home':'';
   document.querySelectorAll('#bnav a[data-n]').forEach(a=>a.classList.toggle('on',a.dataset.n===nav));
 }
 function cats(active){
-  $('#cats').innerHTML='<a data-c="" class="'+(!active?'on':'')+'">🔥 Senaste</a>'+settings.cats.map(c=>'<a data-c="'+esc(c)+'" class="'+(active===c?'on':'')+'">'+emo(c)+' '+esc(c)+'</a>').join('');
-  $('#cats').querySelectorAll('a').forEach(a=>a.onclick=()=>{location.hash=a.dataset.c?'#/kat/'+encodeURIComponent(a.dataset.c):'#/'});
+  $('#cats').innerHTML='<a data-c="" class="'+(!active?'on':'')+'">🔥 Senaste</a>'+settings.cats.map(c=>'<a data-c="'+esc(c)+'" class="'+(active===c?'on':'')+'">'+emo(c)+' '+esc(c)+'</a>').join('')+'<a data-l="1" class="cats-live">🔴 Live</a>';
+  $('#cats').querySelectorAll('a').forEach(a=>a.onclick=()=>{location.hash=a.dataset.l?'#/live':a.dataset.c?'#/kat/'+encodeURIComponent(a.dataset.c):'#/'});
 }
 const draftTag=a=>a.status!=='published'?'<span class="draft">UTKAST</span>':'';
 const card=a=>'<div class="card rv" data-id="'+a.id+'">'+bm(a.id)+'<div class="imgw"><div class="img" style="'+bg(a)+'"></div></div><div class="body"><span class="pill" style="'+catStyle(a.cat)+'">'+emo(a.cat)+' '+esc(a.cat)+draftTag(a)+'</span><h3>'+esc(a.title)+'</h3><p>'+esc(a.summary)+'</p><div class="meta">'+fmt(a.date)+' · '+esc(a.author)+'</div></div></div>';
@@ -586,6 +621,7 @@ function home(cat,q){
   const st=(!cat&&!q)?pub.slice(0,12):[];
   const seen=getSeen();
   let h='';
+  if(activeLive&&!q)h+='<a class="livebar" href="#/live/'+activeLive.id+'"><i class="dot"></i><div>LIVE NU<small>'+esc(activeLive.title)+'</small></div><span class="go">Följ direkt →</span></a>';
   if(!cat&&!q){
     h+='<section class="intro"><span class="badge">🔥 Färskt just nu</span><h1>Allt om <em id="rw">influencers</em>,<br>drama &amp; nyheter</h1><p>'+esc(settings.tagline)+'</p><div class="chips"><span>⚡ '+pub.length+' nyheter</span><span>🔒 Källskydd</span><span>💌 Tipsa anonymt</span></div><a class="btn lime" href="#senaste" onclick="document.getElementById(\'senaste\').scrollIntoView({behavior:\'smooth\'});return false">Läs senaste ↓</a></section>';
     if(st.length)h+='<div class="stories">'+st.map((a,i)=>'<button class="story'+(seen.includes(a.id)?' seen':'')+'" data-si="'+i+'"><span class="ring"><i style="'+bg(a)+'"></i></span><span class="st-t">'+esc(a.title)+'</span></button>').join('')+'</div>';
@@ -607,8 +643,8 @@ function home(cat,q){
   }
   $('#app').innerHTML=h;
   // live-ticker
-  if(pub.length&&!q){
-    const items=pub.slice(0,8).map(a=>'<a href="#/artikel/'+a.id+'">'+esc(a.title)+'</a>').join('');
+  if((pub.length||activeLive)&&!q){
+    const items=(activeLive?'<a href="#/live/'+activeLive.id+'">🔴 DIREKT: '+esc(activeLive.title)+'</a>':'')+pub.slice(0,8).map(a=>'<a href="#/artikel/'+a.id+'">'+esc(a.title)+'</a>').join('');
     $('#tick').innerHTML='<div class="ticker"><b>LIVE</b><div class="tk-track">'+items+items+'</div></div>';
   }
   // roterande ord
@@ -1004,9 +1040,143 @@ function bindTips(){
   const imgs=[...root.querySelectorAll('[data-p]')];
   if(imgs.length)sb.storage.from('tips').createSignedUrls(imgs.map(a=>a.dataset.p),3600).then(({data})=>{(data||[]).forEach(d=>{const a=imgs.find(x=>x.dataset.p===d.path);if(a&&d.signedUrl)a.href=d.signedUrl})});
 }
+// ---------- direktrapport (live) ----------
+let activeLive=null,liveCh=null,liveTimer=null;
+async function loadActiveLive(){
+  const {data,error}=await sb.from('live_reports').select('id,title,status').eq('status','live').order('created_at',{ascending:false}).limit(1);
+  activeLive=(!error&&data&&data[0])||null;
+}
+function stopLive(){
+  clearInterval(liveTimer);liveTimer=null;
+  if(liveCh){try{sb.removeChannel(liveCh)}catch(e){}liveCh=null}
+  document.title=document.title.replace(/^\(\d+\) /,'');
+}
+const fmtT=d=>{try{const x=new Date(d),n=new Date();const t=x.toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'});return x.toDateString()===n.toDateString()?t:x.toLocaleDateString('sv-SE',{day:'numeric',month:'short'})+' '+t}catch(e){return ''}};
+const liveText=s=>esc(s).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g,'<br>');
+const liveBadge=on=>'<span class="lv-badge'+(on?'':' end')+'"><i class="dot"></i>'+(on?'LIVE':'AVSLUTAD')+'</span>';
+
+async function liveList(){
+  cats('null');document.title='Live – '+settings.name;
+  const {data,error}=await sb.from('live_reports').select('*').order('created_at',{ascending:false});
+  const l=error?[]:(data||[]);
+  let h='<section class="intro small live"><span class="badge">🔴 Direktrapporter</span><h1>Följ <em>live</em> med oss</h1><p>Vi rapporterar direkt från händelserna. Sidan uppdateras automatiskt – ingen omladdning behövs.</p></section>';
+  if(admin)h+='<div class="panel"><h2>🎙️ Starta ny direktrapport</h2>'+(error?'<div class="note err">Live-tabellerna saknas i databasen. Kör SQL-filen <b>nyhetsfocus-live.sql</b> i Supabase först.</div>':'')+'<label>Rubrik</label><input type="text" id="lt" maxlength="150" placeholder="Direktrapport: Rättegång efter mordet i Rönninge"><label>Kort beskrivning (valfritt)</label><textarea id="ls" rows="2" maxlength="300" placeholder="Vad handlar det om?"></textarea><div class="actions"><button class="btn" id="lgo">🔴 Starta sändning</button></div></div>';
+  h+=l.length?l.map(r=>'<a class="panel lv-item" href="#/live/'+r.id+'">'+liveBadge(r.status==='live')+'<h3>'+esc(r.title)+'</h3>'+(r.summary?'<p>'+esc(r.summary)+'</p>':'')+'<div class="meta">'+fmtT(r.created_at)+'</div></a>').join(''):'<div class="empty">Ingen direktrapport just nu.<br>Kom tillbaka snart 🔴</div>';
+  $('#app').innerHTML=h;
+  const go=$('#lgo');
+  if(go)go.onclick=async()=>{
+    const title=$('#lt').value.trim();if(!title)return toast('Rubrik saknas');
+    go.disabled=true;
+    const {data,error}=await sb.from('live_reports').insert({title,summary:$('#ls').value.trim(),status:'live'}).select('id').single();
+    go.disabled=false;
+    if(error)return toast('Misslyckades: '+error.message);
+    toast('Du är live! 🔴');location.hash='#/live/'+data.id;
+  };
+}
+
+async function liveView(id){
+  cats('null');stopLive();
+  const {data:r}=await sb.from('live_reports').select('*').eq('id',id).maybeSingle();
+  if(!r){$('#app').innerHTML='<div class="empty">Direktrapporten finns inte.<br><br><a class="btn" href="#/live">Till direktrapporter</a></div>';return}
+  const on=r.status==='live';
+  document.title=(on?'🔴 ':'')+r.title+' – '+settings.name;
+  let h='<div class="panel lv-head">'+liveBadge(on)+'<h1>'+esc(r.title)+'</h1>'+(r.summary?'<p class="lead">'+esc(r.summary)+'</p>':'')+'<div class="meta">Startad '+fmtT(r.created_at)+(on?' · <span class="lv-auto">uppdateras automatiskt</span>':'')+'</div>'+
+    '<div class="tools" style="margin:14px 0 0"><a class="btn sm alt" href="#/live">← Alla direktrapporter</a><button class="btn sm alt" id="lvsh">📤 Dela</button><a class="btn sm alt" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent('🔴 '+r.title+' '+location.href)+'">💬 WhatsApp</a>'+
+    (admin?'<button class="btn sm alt" id="lvedit">✏️ Ändra rubrik</button><button class="btn sm '+(on?'dark':'')+'" id="lvend">'+(on?'⏹ Avsluta sändning':'▶ Återuppta')+'</button><button class="btn sm danger" id="lvdel">Ta bort</button>':'')+'</div></div>';
+  if(admin&&on)h+='<div class="panel lv-comp"><h2>✍️ Ny uppdatering</h2><textarea id="lp" rows="3" maxlength="3000" placeholder="Skriv vad som händer just nu… (Ctrl+Enter publicerar)"></textarea><div class="actions" style="align-items:center"><button class="btn" id="lpub">Publicera 🔴</button><button class="btn alt" id="lpimg" type="button">🖼 Bild</button><span class="meta" id="lpn"></span></div><input type="file" id="lpf" accept="image/*" hidden></div>';
+  h+='<div class="lv-feed" id="lvf"></div>';
+  $('#app').innerHTML=h;
+
+  $('#lvsh').onclick=()=>{if(navigator.share)navigator.share({title:r.title,url:location.href}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(location.href);toast('Länk kopierad')}};
+
+  let known=new Set(),sig='',first=true,pendingImg='',unseen=0;
+  const feed=$('#lvf');
+  const draw=(posts,fresh)=>{
+    const sorted=[...posts].sort((a,b)=>(b.pinned===true)-(a.pinned===true));
+    feed.innerHTML=sorted.length?sorted.map(p=>'<div class="lv-post'+(p.pinned?' pin':'')+(fresh.has(p.id)?' fresh':'')+'"><div class="lv-t">'+(p.pinned?'📌 Fastnålad · ':'')+fmtT(p.created_at)+'</div><div class="lv-b">'+liveText(p.body)+'</div>'+(/^https?:/i.test(p.image||'')?'<img src="'+esc(p.image)+'" alt="" loading="lazy">':'')+(admin?'<div class="lv-adm"><button class="btn sm alt" data-pin="'+p.id+'">'+(p.pinned?'Lossa':'📌 Fäst')+'</button><button class="btn sm danger" data-del="'+p.id+'">Ta bort</button></div>':'')+'</div>').join(''):'<div class="empty">Inga uppdateringar än – håll utkik!</div>';
+    feed.querySelectorAll('.lv-post img').forEach(i=>i.onclick=()=>openLB([i.src],0));
+    feed.querySelectorAll('[data-pin]').forEach(b=>b.onclick=async()=>{
+      const p=posts.find(x=>x.id===b.dataset.pin);
+      const {error}=await sb.from('live_posts').update({pinned:!p.pinned}).eq('id',p.id);
+      if(error)return toast('Misslyckades: '+error.message);
+      fetchPosts();
+    });
+    feed.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
+      if(!confirm('Ta bort uppdateringen?'))return;
+      const {error}=await sb.from('live_posts').delete().eq('id',b.dataset.del);
+      if(error)return toast('Misslyckades: '+error.message);
+      fetchPosts();
+    });
+  };
+  const fetchPosts=async()=>{
+    const {data,error}=await sb.from('live_posts').select('*').eq('report_id',id).order('created_at',{ascending:false});
+    if(error||!data)return;
+    const s=data.map(p=>p.id+(p.pinned?'*':'')).join();
+    if(s===sig)return;
+    sig=s;
+    const fresh=new Set(first?[]:data.filter(p=>!known.has(p.id)).map(p=>p.id));
+    data.forEach(p=>known.add(p.id));
+    draw(data,fresh);
+    if(!first&&fresh.size&&!admin){
+      toast('🔴 Ny uppdatering');
+      if(document.hidden){unseen+=fresh.size;document.title='('+unseen+') '+document.title.replace(/^\(\d+\) /,'')}
+    }
+    first=false;
+  };
+  await fetchPosts();
+
+  if(on||admin){
+    try{liveCh=sb.channel('live-'+id).on('postgres_changes',{event:'*',schema:'public',table:'live_posts',filter:'report_id=eq.'+id},()=>fetchPosts()).subscribe()}catch(e){}
+    liveTimer=setInterval(fetchPosts,10000);
+  }
+
+  if(admin){
+    $('#lvedit').onclick=async()=>{
+      const t=prompt('Ny rubrik',r.title);if(!t||!t.trim())return;
+      const {error}=await sb.from('live_reports').update({title:t.trim()}).eq('id',id);
+      if(error)return toast('Misslyckades: '+error.message);
+      liveView(id);
+    };
+    $('#lvend').onclick=async()=>{
+      const {error}=await sb.from('live_reports').update({status:on?'ended':'live'}).eq('id',id);
+      if(error)return toast('Misslyckades: '+error.message);
+      toast(on?'Sändningen är avslutad':'Du är live igen 🔴');liveView(id);
+    };
+    $('#lvdel').onclick=async()=>{
+      if(!confirm('Ta bort hela direktrapporten och alla uppdateringar?'))return;
+      const {error}=await sb.from('live_reports').delete().eq('id',id);
+      if(error)return toast('Misslyckades: '+error.message);
+      toast('Borttagen');location.hash='#/live';
+    };
+    if(on){
+      const lp=$('#lp'),pub=$('#lpub');
+      $('#lpimg').onclick=()=>$('#lpf').click();
+      $('#lpf').onchange=async e=>{
+        const f=e.target.files[0];if(!f)return;
+        $('#lpn').textContent='Laddar upp bild…';pub.disabled=true;
+        try{pendingImg=await uploadImage(f,'nyheter',1600);$('#lpn').textContent='✔ Bild bifogad'}
+        catch(err){$('#lpn').textContent='';toast('Uppladdning misslyckades: '+(err.message||err))}
+        pub.disabled=false;e.target.value='';
+      };
+      const send=async()=>{
+        const body=lp.value.trim();
+        if(!body&&!pendingImg)return toast('Skriv något först');
+        pub.disabled=true;
+        const {error}=await sb.from('live_posts').insert({report_id:id,body,image:pendingImg});
+        pub.disabled=false;
+        if(error)return toast('Kunde inte publicera: '+error.message);
+        lp.value='';pendingImg='';$('#lpn').textContent='';
+        await fetchPosts();
+      };
+      pub.onclick=send;
+      lp.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();send()}};
+    }
+  }
+}
+
 async function render(){
   const my=++seq;
-  stopSpeak();closeSearch();closeLB();if(SV)closeStories();
+  stopSpeak();stopLive();closeSearch();closeLB();if(SV)closeStories();
   $('#rp').style.width='0';$('#tick').innerHTML='';
   if(!configured){
     $('#app').innerHTML='<div class="panel"><h2>Koppla till Supabase</h2><div class="note err">Sidan är inte kopplad än. Öppna <b>index.html</b>, fyll i <b>SUPABASE_URL</b> och <b>SUPABASE_ANON_KEY</b> högst upp i scriptet och följ README.md.</div></div>';
@@ -1024,8 +1194,9 @@ async function render(){
     if(h[1]==='redigera')return editor(h[2]);
     await Promise.all([loadList(),loadTips()]);if(my!==seq)return;return adminPage();
   }
+  if(h[0]==='live')return h[1]?liveView(h[1]):liveList();
   if(h[0]==='artikel')return view(h[1]);
-  await loadList();if(my!==seq)return;
+  await Promise.all([loadList(),loadActiveLive()]);if(my!==seq)return;
   if(h[0]==='sparade')return savedPage();
   if(h[0]==='kat')return home(decodeURIComponent(h[1]||''));
   document.title=settings.name;home('');
@@ -1056,6 +1227,7 @@ function initUI(){
     if($('#lb').classList.contains('on')){if(e.key==='ArrowRight')lbGo(1);if(e.key==='ArrowLeft')lbGo(-1);return}
     if((e.key==='k'&&(e.metaKey||e.ctrlKey))||(e.key==='/'&&!typing)){e.preventDefault();openSearch()}
   });
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)document.title=document.title.replace(/^\(\d+\) /,'')});
   addEventListener('scroll',()=>{
     const art=document.querySelector('article.full'),p=$('#rp');
     if(!art){p.style.width='0';return}
