@@ -1139,11 +1139,19 @@ async function liveView(id){
   }
 
   if(admin){
-    $('#lvedit').onclick=async()=>{
-      const t=prompt('Ny rubrik',r.title);if(!t||!t.trim())return;
-      const {error}=await sb.from('live_reports').update({title:t.trim()}).eq('id',id);
-      if(error)return toast('Misslyckades: '+error.message);
-      liveView(id);
+    $('#lvedit').onclick=()=>{
+      if($('#lved'))return $('#lved').remove();
+      const d=document.createElement('div');d.id='lved';d.style.marginTop='14px';
+      d.innerHTML='<label>Rubrik</label><input type="text" id="lvet" maxlength="150"><label>Beskrivning</label><textarea id="lves" rows="2" maxlength="300"></textarea><div class="actions"><button class="btn" id="lvesv">Spara</button></div>';
+      $('.lv-head').appendChild(d);
+      $('#lvet').value=r.title;$('#lves').value=r.summary||'';
+      $('#lvesv').onclick=async()=>{
+        const t=$('#lvet').value.trim();if(!t)return toast('Rubrik saknas');
+        const {data,error}=await sb.from('live_reports').update({title:t,summary:$('#lves').value.trim()}).eq('id',id).select('id');
+        if(error)return toast('Misslyckades: '+error.message);
+        if(!data||!data.length)return toast('Kunde inte spara – saknar behörighet. Kör SQL-filen igen i Supabase.');
+        toast('Sparat ✔');liveView(id);
+      };
     };
     $('#lvend').onclick=async()=>{
       const {error}=await sb.from('live_reports').update({status:on?'ended':'live'}).eq('id',id);
