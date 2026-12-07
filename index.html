@@ -45,6 +45,8 @@ header.site .btn.dark{background:#fff;color:#0b2e1b}
 /* ticker */
 .ticker{background:var(--pink);color:#fff;overflow:hidden;white-space:nowrap;font-weight:800;font-size:13px;display:flex;align-items:center}
 .ticker>b{background:#111;padding:9px 14px;flex-shrink:0;z-index:1;letter-spacing:.5px}
+.ticker.nolive{background:var(--green2)}
+.ticker.nolive>b:before{display:none}
 .ticker>b:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff3d3d;margin-right:8px;animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.2}}
 .tk-track{display:inline-flex;animation:tk 60s linear infinite}
@@ -623,7 +625,7 @@ function home(cat,q){
   let h='';
   if(activeLive&&!q)h+='<a class="livebar" href="#/live/'+activeLive.id+'"><i class="dot"></i><div>LIVE NU<small>'+esc(activeLive.title)+'</small></div><span class="go">Följ direkt →</span></a>';
   if(!cat&&!q){
-    h+='<section class="intro"><span class="badge">🔥 Färskt just nu</span><h1>Allt om <em id="rw">influencers</em>,<br>drama &amp; nyheter</h1><p>'+esc(settings.tagline)+'</p><div class="chips"><span>⚡ '+pub.length+' nyheter</span><span>🔒 Källskydd</span><span>💌 Tipsa anonymt</span></div><a class="btn lime" href="#senaste" onclick="document.getElementById(\'senaste\').scrollIntoView({behavior:\'smooth\'});return false">Läs senaste ↓</a></section>';
+    h+='<section class="intro"><span class="badge">🔥 Färskt just nu</span><h1>Allt om<br><em id="rw">influencers</em></h1><p>'+esc(settings.tagline)+'</p><div class="chips"><span>⚡ '+pub.length+' nyheter</span><span>🔒 Källskydd</span><span>💌 Tipsa anonymt</span></div><a class="btn lime" href="#senaste" onclick="document.getElementById(\'senaste\').scrollIntoView({behavior:\'smooth\'});return false">Läs senaste ↓</a></section>';
     if(st.length)h+='<div class="stories">'+st.map((a,i)=>'<button class="story'+(seen.includes(a.id)?' seen':'')+'" data-si="'+i+'"><span class="ring"><i style="'+bg(a)+'"></i></span><span class="st-t">'+esc(a.title)+'</span></button>').join('')+'</div>';
   }
   h+='<div class="search"><input id="q" type="text" placeholder="Sök bland nyheter…" value="'+esc(q||'')+'"></div>';
@@ -645,11 +647,11 @@ function home(cat,q){
   // live-ticker
   if((pub.length||activeLive)&&!q){
     const items=(activeLive?'<a href="#/live/'+activeLive.id+'">🔴 DIREKT: '+esc(activeLive.title)+'</a>':'')+pub.slice(0,8).map(a=>'<a href="#/artikel/'+a.id+'">'+esc(a.title)+'</a>').join('');
-    $('#tick').innerHTML='<div class="ticker"><b>LIVE</b><div class="tk-track">'+items+items+'</div></div>';
+    $('#tick').innerHTML='<div class="ticker'+(activeLive?'':' nolive')+'"><b>'+(activeLive?'LIVE':'SENASTE')+'</b><div class="tk-track">'+items+items+'</div></div>';
   }
   // roterande ord
   if($('#rw')){
-    const W=['influencers','drama','skvaller','trender','kändisar'];let wi=0;
+    const W=['influencers','drama','skvaller','trender','kändisar','nyheter'];let wi=0;
     clearInterval(window._rw);
     window._rw=setInterval(()=>{const e=$('#rw');if(!e)return clearInterval(window._rw);e.style.opacity=0;e.style.transform='translateY(8px)';setTimeout(()=>{wi=(wi+1)%W.length;e.textContent=W[wi];e.style.opacity=1;e.style.transform='none'},300)},2600);
   }
