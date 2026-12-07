@@ -1052,6 +1052,14 @@ function stopLive(){
   document.title=document.title.replace(/^\(\d+\) /,'');
 }
 const fmtT=d=>{try{const x=new Date(d),n=new Date();const t=x.toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'});return x.toDateString()===n.toDateString()?t:x.toLocaleDateString('sv-SE',{day:'numeric',month:'short'})+' '+t}catch(e){return ''}};
+function twoTap(b,fn){
+  const t=b.textContent;let armed=false,tm;
+  b.onclick=()=>{
+    if(!armed){armed=true;b.textContent='Säker? Tryck igen';b.style.background='#e0344f';b.style.color='#fff';b.style.borderColor='#e0344f';
+      tm=setTimeout(()=>{armed=false;b.textContent=t;b.style.background='';b.style.color='';b.style.borderColor=''},3500);return}
+    clearTimeout(tm);armed=false;fn();
+  };
+}
 const liveText=s=>esc(s).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g,'<br>');
 const liveBadge=on=>'<span class="lv-badge'+(on?'':' end')+'"><i class="dot"></i>'+(on?'LIVE':'AVSLUTAD')+'</span>';
 
@@ -1101,12 +1109,12 @@ async function liveView(id){
       if(error)return toast('Misslyckades: '+error.message);
       fetchPosts();
     });
-    feed.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
-      if(!confirm('Ta bort uppdateringen?'))return;
-      const {error}=await sb.from('live_posts').delete().eq('id',b.dataset.del);
+    feed.querySelectorAll('[data-del]').forEach(b=>twoTap(b,async()=>{
+      const {data,error}=await sb.from('live_posts').delete().eq('id',b.dataset.del).select('id');
       if(error)return toast('Misslyckades: '+error.message);
-      fetchPosts();
-    });
+      if(!data||!data.length)return toast('Kunde inte ta bort – saknar behörighet. Kör SQL-filen igen i Supabase.');
+      toast('Borttagen');fetchPosts();
+    }));
   };
   const fetchPosts=async()=>{
     const {data,error}=await sb.from('live_posts').select('*').eq('report_id',id).order('created_at',{ascending:false});
@@ -1142,12 +1150,12 @@ async function liveView(id){
       if(error)return toast('Misslyckades: '+error.message);
       toast(on?'Sändningen är avslutad':'Du är live igen 🔴');liveView(id);
     };
-    $('#lvdel').onclick=async()=>{
-      if(!confirm('Ta bort hela direktrapporten och alla uppdateringar?'))return;
-      const {error}=await sb.from('live_reports').delete().eq('id',id);
+    twoTap($('#lvdel'),async()=>{
+      const {data,error}=await sb.from('live_reports').delete().eq('id',id).select('id');
       if(error)return toast('Misslyckades: '+error.message);
+      if(!data||!data.length)return toast('Kunde inte ta bort – saknar behörighet. Kör SQL-filen igen i Supabase.');
       toast('Borttagen');location.hash='#/live';
-    };
+    });
     if(on){
       const lp=$('#lp'),pub=$('#lpub');
       $('#lpimg').onclick=()=>$('#lpf').click();
